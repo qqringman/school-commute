@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>上學通勤對照</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#F3F4F5; --card:#FFFFFF; --ink:#191A18; --muted:#6E6F6B;
+    --hair:rgba(0,0,0,.10); --hair2:rgba(0,0,0,.06);
+    --a:#0E867A; --a-soft:#E2F0EE;   /* 公園大道 / 八德 */
+    --b:#DA6A18; --b-soft:#FBEBDD;   /* 站前新銳 / 中壢 */
+    --school:#2C3650;
+    --sans:"Noto Sans TC",system-ui,sans-serif;
+    --mono:"Space Grotesk","Noto Sans TC",sans-serif;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);
+    line-height:1.7;font-size:16px;padding:0 18px 64px;
+    background-image:radial-gradient(var(--hair2) 1px,transparent 1px);
+    background-size:22px 22px;}
+  .wrap{max-width:860px;margin:0 auto}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+  /* ---- header ---- */
+  header{padding:48px 0 22px}
+  .eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.22em;text-transform:uppercase;
+    color:var(--muted);margin:0 0 12px}
+  h1{font-family:var(--mono);font-weight:700;font-size:clamp(30px,7vw,46px);line-height:1.05;
+    letter-spacing:-.01em;margin:0}
+  .lede{color:var(--muted);margin:14px 0 0;max-width:46ch}
+  .legend{display:flex;flex-wrap:wrap;gap:10px;margin:22px 0 0}
+  .pill{display:inline-flex;align-items:center;gap:9px;background:var(--card);
+    border:1px solid var(--hair);border-radius:999px;padding:8px 15px 8px 13px;font-size:14px;font-weight:500}
+  .pill b{font-weight:500}
+  .dot{width:12px;height:12px;border-radius:50%;flex:none}
+  .pill .sub{color:var(--muted);font-weight:400;font-size:12.5px}
+
+  /* ---- section ---- */
+  .sec-head{display:flex;align-items:baseline;gap:14px;margin:42px 0 16px}
+  .sec-num{font-family:var(--mono);font-weight:500;font-size:13px;color:var(--muted)}
+  .sec-head h2{font-family:var(--mono);font-weight:500;font-size:20px;margin:0;letter-spacing:-.01em}
+
+  /* ---- matrix ---- */
+  .matrix{background:var(--card);border:1px solid var(--hair);border-radius:16px;overflow:hidden}
+  .mrow{display:grid;grid-template-columns:1.1fr 1fr 1fr;align-items:stretch}
+  .mrow + .mrow{border-top:1px solid var(--hair2)}
+  .mhead .mcell{padding:14px 16px;font-size:13px;color:var(--muted);font-weight:500}
+  .mhead .mcell.home{display:flex;align-items:center;gap:8px;border-bottom:2px solid transparent}
+  .mhead .home.a{border-color:var(--a)} .mhead .home.b{border-color:var(--b)}
+  .mcell{padding:16px}
+  .mcell.lbl{display:flex;flex-direction:column;justify-content:center;gap:2px;
+    border-right:1px solid var(--hair2);background:#FAFAF9}
+  .mcell.lbl b{font-weight:500}
+  .mcell.lbl span{font-size:12px;color:var(--muted)}
+  .mcell.val{border-right:1px solid var(--hair2);display:flex;flex-direction:column;justify-content:center}
+  .mcell.val:last-child{border-right:0}
+  .km{font-family:var(--mono);font-weight:700;font-size:23px;line-height:1;font-feature-settings:"tnum" 1}
+  .km .u{font-size:12px;font-weight:500;color:var(--muted);margin-left:3px}
+  .min{font-size:12.5px;color:var(--muted);margin-top:4px}
+
+  /* ---- school cards ---- */
+  .card{background:var(--card);border:1px solid var(--hair);border-radius:18px;padding:22px 22px 18px;margin:0 0 16px}
+  .chead{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  .chead .dot{width:14px;height:14px;background:var(--school)}
+  .chead h3{font-family:var(--mono);font-weight:700;font-size:21px;margin:0;letter-spacing:-.01em}
+  .tag{font-size:12px;font-weight:500;color:var(--school);background:#EAEDF4;border-radius:999px;padding:3px 11px}
+  .addr{font-size:12.5px;color:var(--muted);margin:6px 0 0;width:100%}
+
+  .routes{margin:18px 0 2px;display:flex;flex-direction:column;gap:14px}
+  .route{border:1px solid var(--hair2);border-radius:13px;padding:13px 14px}
+  .route.a{background:linear-gradient(0deg,var(--a-soft),var(--a-soft));background-size:0;}
+  .rtop{display:flex;align-items:center;gap:10px}
+  .rtop .dot{width:11px;height:11px}
+  .route.a .dot{background:var(--a)} .route.b .dot{background:var(--b)}
+  .rhome{font-weight:500;font-size:14.5px}
+  .rhome .sub{color:var(--muted);font-weight:400;font-size:12px;margin-left:2px}
+  .rtop .spacer{flex:1;border-bottom:2px dotted var(--hair);margin:0 4px 3px;min-width:18px}
+  .rdrive{font-family:var(--mono);font-weight:700;font-size:17px;white-space:nowrap;font-feature-settings:"tnum" 1}
+  .rdrive .u{font-size:11px;font-weight:500;color:var(--muted);margin-left:2px}
+  .rdrive .est{font-size:10px;color:var(--muted);font-weight:500;vertical-align:2px;margin-left:4px}
+  .rbus{display:flex;gap:8px;align-items:flex-start;margin:10px 0 0;font-size:13px;color:var(--ink)}
+  .rbus .bk{color:var(--muted);flex:none}
+  .rbus b{font-weight:500}
+  .acts{display:flex;gap:8px;margin:12px 0 0;flex-wrap:wrap}
+  .btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--hair);background:#fff;
+    color:var(--ink);text-decoration:none;font-size:13px;font-weight:500;padding:8px 13px;border-radius:9px;
+    transition:background .15s,border-color .15s,transform .05s}
+  .btn:hover{background:#F6F6F4;border-color:var(--hair)}
+  .btn:active{transform:scale(.98)}
+  .btn svg{width:15px;height:15px;flex:none}
+  .route.a .btn.go{border-color:var(--a);color:var(--a)}
+  .route.b .btn.go{border-color:var(--b);color:var(--b)}
+  .btn:focus-visible{outline:2px solid var(--school);outline-offset:2px}
+
+  .cnote{margin:16px 0 0;padding:13px 14px;background:#FAFAF9;border:1px solid var(--hair2);border-radius:12px;
+    font-size:13px;color:var(--ink)}
+  .cnote .row{display:flex;gap:8px}
+  .cnote .row + .row{margin-top:7px}
+  .cnote .k{color:var(--muted);flex:none;min-width:3.6em;font-weight:500}
+  .cnote .k.cram{color:var(--a)}
+
+  /* ---- footer ---- */
+  footer{margin:40px 0 0;padding:20px 0 0;border-top:1px solid var(--hair)}
+  .tools{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 16px}
+  .tools .btn{background:#fff}
+  .fine{font-size:12px;color:var(--muted);line-height:1.65;margin:0}
+  .fine + .fine{margin-top:8px}
+
+  @media (max-width:560px){
+    .rtop{flex-wrap:wrap}
+    .rtop .spacer{order:3;width:100%;min-width:0;margin:8px 0 0;border-bottom:1px dotted var(--hair)}
+    .rdrive{order:2;margin-left:auto}
+  }
+  @media (prefers-reduced-motion:no-preference){
+    .card,.matrix{opacity:0;transform:translateY(10px);animation:rise .5s ease forwards}
+    .matrix{animation-delay:.05s}
+    .card:nth-of-type(1){animation-delay:.10s}
+    .card:nth-of-type(2){animation-delay:.16s}
+    .card:nth-of-type(3){animation-delay:.22s}
+    @keyframes rise{to{opacity:1;transform:none}}
+  }
+  /* student profile */
+  .profile{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;background:var(--card);
+    border:1px solid var(--hair);border-radius:14px;padding:14px 17px;margin:22px 0 0}
+  .profile .pk{font-size:12px;letter-spacing:.04em;color:var(--muted);font-weight:500}
+  .profile .grade{font-family:var(--mono);font-weight:700;font-size:18px;letter-spacing:.02em}
+  .profile .chip{font-family:var(--mono);font-weight:500;font-size:13px;color:var(--ink)}
+  .profile .chip b{color:var(--muted);font-weight:500;font-family:var(--sans);font-size:12px;margin-right:3px}
+  .profile .sep{width:1px;height:20px;background:var(--hair)}
+  /* verdict */
+  .verdict{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:500;
+    padding:4px 12px;border-radius:999px;white-space:nowrap}
+  .v-reach{background:var(--b-soft);color:#9A4A12}
+  .v-stable{background:#E2F0E8;color:#1E6B43}
+  .v-ok{background:#EAEDF4;color:var(--school)}
+  .v-safe{background:#D8EBDD;color:#155C36}
+  .v-edge{background:#FBF0D9;color:#8A6516}
+  .chead .verdict{margin-left:auto}
+  .land-band{font-family:var(--mono);font-weight:500;font-size:12.5px;color:var(--muted);margin:4px 0 0;width:100%}
+  /* score cards */
+  .scards{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+  .scard{background:var(--card);border:1px solid var(--hair);border-radius:16px;padding:16px 17px}
+  .scard .top{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+  .scard h4{margin:0;font-family:var(--mono);font-weight:700;font-size:16px}
+  .scard .tot{font-family:var(--mono);font-weight:700;font-size:23px;line-height:1}
+  .scard .tot .o{font-size:12px;color:var(--muted);font-weight:500}
+  .scard .dims{margin:13px 0 0;display:flex;flex-direction:column;gap:8px}
+  .dim{display:grid;grid-template-columns:4.2em 1fr 1.7em;align-items:center;gap:9px;font-size:12px;color:var(--muted)}
+  .dim .track{height:5px;background:var(--hair2);border-radius:3px;overflow:hidden}
+  .dim .fill{height:100%;background:var(--school);border-radius:3px}
+  .dim .dv{font-family:var(--mono);font-weight:500;color:var(--ink);text-align:right}
+  /* threshold table */
+  .thr{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--hair);
+    border-radius:14px;overflow:hidden;font-size:13.5px;margin:0 0 18px}
+  .thr th,.thr td{padding:10px 11px;text-align:center;border-bottom:1px solid var(--hair2)}
+  .thr thead th{font-size:11.5px;font-weight:500;color:var(--muted);background:#FAFAF9;letter-spacing:.02em}
+  .thr td:first-child,.thr th:first-child{text-align:left;font-weight:500}
+  .thr tbody tr:last-child td{border-bottom:0}
+  .thr .num{font-family:var(--mono);font-feature-settings:"tnum" 1}
+  .thr .me{font-family:var(--mono);font-weight:700}
+  .thr .v{font-weight:500;font-size:12px;white-space:nowrap}
+  .thr .v.reach{color:#9A4A12}.thr .v.edge{color:#8A6516}.thr .v.ok{color:var(--school)}
+  .thr .v.stable{color:#1E6B43}.thr .v.safe{color:#155C36}
+  .thr tr.hl td{background:var(--b-soft)}
+  .thr .rise{color:var(--b);font-size:11px;font-weight:700;margin-left:2px}
+  .thr-wrap{overflow-x:auto;margin:0 0 18px}
+  .thr-wrap .thr{margin:0;min-width:520px}
+
+  /* ---- A02 profile box ---- */
+  .profile-box{background:var(--card);border:1px solid var(--hair);border-radius:16px;padding:20px;margin:22px 0 0}
+  .p-title{font-size:13px;font-weight:500;color:var(--muted);margin:0 0 14px;border-bottom:1px solid var(--hair2);padding-bottom:8px;letter-spacing:.02em}
+  .p-grid{display:grid;grid-template-columns:repeat(auto-fill, minmax(180px, 1fr));gap:10px 18px;font-size:13.5px;margin:0 0 16px}
+  .p-item{display:flex;align-items:baseline;gap:6px}
+  .p-item .k{color:var(--muted);flex:none;min-width:5.5em}
+  .p-item .v{font-weight:500;color:var(--ink)}
+  .score-flex{display:flex;gap:14px;flex-wrap:wrap;margin:0}
+  .score-card{background:#FAFAF9;border:1px solid var(--hair2);border-radius:14px;padding:16px;flex:1;min-width:240px}
+  .score-card h4{margin:0 0 10px;font-size:13px;color:var(--muted);font-weight:500}
+  .score-num-big{font-family:var(--mono);font-size:30px;font-weight:700;line-height:1;color:var(--school)}
+  .score-num-big span{font-size:13px;font-weight:400;color:var(--muted);margin-left:4px}
+  .sub-scores{margin:12px 0 0;font-size:12.5px;border-top:1px solid var(--hair2);padding-top:10px;display:flex;flex-direction:column;gap:6px}
+  .sub-row{display:flex;justify-content:space-between;gap:8px}
+  .sub-row .sv{font-family:var(--mono);font-weight:700;white-space:nowrap}
+
+  /* ---- cram options ---- */
+  .cram-list{display:flex;flex-direction:column;gap:8px;margin-top:2px}
+  .cram-item{display:flex;gap:8px;align-items:flex-start}
+  .cram-tag{flex:none;font-size:10.5px;font-weight:700;padding:2px 8px;border-radius:999px;white-space:nowrap;margin-top:1px;letter-spacing:.02em}
+  .cram-tag.big{background:#EAEDF4;color:var(--school)}
+  .cram-tag.small{background:#E2F0EE;color:#0E867A}
+  .cram-tag.solo{background:#FBEBDD;color:#9A4A12}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <p class="eyebrow">桃連區 · 上學通勤</p>
+    <h1>兩個家，六所高中</h1>
+    <p class="lede">依大成國中正式核發的「學生基本資料暨比序項目積分確認單(A02)」核心數據，對照開車距離、公車路線與 115 落點。每一段都能點開即時導航。</p>
+    <div class="legend">
+      <span class="pill"><span class="dot" style="background:var(--a)"></span><b>公園大道</b><span class="sub">八德・廣興五街117號</span></span>
+      <span class="pill"><span class="dot" style="background:var(--b)"></span><b>站前新銳</b><span class="sub">中壢區青心路・青埔A18特區</span></span>
+      <span class="pill"><span class="dot" style="background:var(--school)"></span><b>學校</b></span>
+    </div>
+  </header>
+
+  <section class="profile-box" aria-label="A02確認單資料">
+    <div class="p-title">115學年度桃連區免試入學「學生基本資料暨比序項目積分確認單(A02)」核心數據</div>
+    <div class="p-grid">
+      <div class="p-item"><span class="k">畢業國中</span><span class="v">市立大成國中</span></div>
+      <div class="p-item"><span class="k">學號/班座</span><span class="v">1120070・03班06號</span></div>
+      <div class="p-item"><span class="k">適性輔導</span><span class="v">畢業(6分)＋就近入學(5分)</span></div>
+      <div class="p-item"><span class="k">品德服務</span><span class="v">品德10分＋服務10分（滿分）</span></div>
+    </div>
+    <div class="score-flex">
+      <div class="score-card">
+        <h4>多元學習表現（滿分）</h4>
+        <div class="score-num-big">35<span>/ 35 分</span></div>
+        <div class="sub-scores">
+          <div class="sub-row"><span>均衡學習（四領域皆達標）</span><span class="sv">9 分</span></div>
+          <div class="sub-row"><span>品德表現（嘉獎68支・無記過）</span><span class="sv">10 分</span></div>
+          <div class="sub-row"><span>服務表現（幹部4分＋志服15分達門檻）</span><span class="sv">10 分</span></div>
+          <div class="sub-row"><span>體適能（已達門檻）／本土語言</span><span class="sv">6＋0 分</span></div>
+        </div>
+      </div>
+      <div class="score-card">
+        <h4>國中教育會考表現（2A3B）</h4>
+        <div class="score-num-big">27<span>會考積分（滿分33）</span></div>
+        <div class="sub-scores">
+          <div class="sub-row"><span style="font-weight:500;color:var(--school)">總積點（比序關鍵，滿分35）</span><span class="sv" style="color:var(--school);font-size:14px">25 點</span></div>
+          <div class="sub-row"><span>國文（精熟）／寫作測驗</span><span class="sv">A++(7點) ／ 5級分</span></div>
+          <div class="sub-row"><span>社會（精熟）</span><span class="sv">A+(6點)</span></div>
+          <div class="sub-row"><span>數學（基礎）</span><span class="sv">B++(4點)</span></div>
+          <div class="sub-row"><span>英文（基礎）</span><span class="sv">B++(4點)</span></div>
+          <div class="sub-row"><span>自然（基礎）</span><span class="sv">B++(4點)</span></div>
+        </div>
+      </div>
+    </div>
+    <p class="fine" style="margin-top:14px">個人序位 <b>3453–3553</b> 為會考成績單上的真實個人排序（桃園 115 會考報名 20,030 人中約前 17–18%）。會考成績與積分積點數據逐項對應大成國中正式核發之 A02 確認單。</p>
+  </section>
+
+  <!-- matrix -->
+  <div class="sec-head"><span class="sec-num">01</span><h2>開車距離速覽</h2></div>
+  <div class="matrix" role="table" aria-label="開車距離與時間對照">
+    <div class="mrow mhead" role="row">
+      <div class="mcell" role="columnheader">學校</div>
+      <div class="mcell home a" role="columnheader"><span class="dot" style="background:var(--a)"></span>公園大道</div>
+      <div class="mcell home b" role="columnheader"><span class="dot" style="background:var(--b)"></span>站前新銳</div>
+    </div>
+    <div class="mrow" role="row">
+      <div class="mcell lbl" role="cell"><b>內壢高中</b><span>市立 · 中壢</span></div>
+      <div class="mcell val" role="cell"><span class="km">7.3<span class="u">km</span></span><span class="min">約 18 分</span></div>
+      <div class="mcell val" role="cell"><span class="km">7.1<span class="u">km</span></span><span class="min">約 17 分</span></div>
+    </div>
+    <div class="mrow" role="row">
+      <div class="mcell lbl" role="cell"><b>陽明高中</b><span>市立 · 桃園</span></div>
+      <div class="mcell val" role="cell"><span class="km">7.4<span class="u">km</span></span><span class="min">約 18 分</span></div>
+      <div class="mcell val" role="cell"><span class="km">12.3<span class="u">km</span></span><span class="min">約 29 分</span></div>
+    </div>
+    <div class="mrow" role="row">
+      <div class="mcell lbl" role="cell"><b>復旦高中</b><span>私立 · 平鎮</span></div>
+      <div class="mcell val" role="cell"><span class="km">10.8<span class="u">km</span></span><span class="min">約 26 分</span></div>
+      <div class="mcell val" role="cell"><span class="km">9.9<span class="u">km</span></span><span class="min">約 24 分</span></div>
+    </div>
+    <div class="mrow" role="row">
+      <div class="mcell lbl" role="cell"><b>永豐高中</b><span>市立 · 八德</span></div>
+      <div class="mcell val" role="cell"><span class="km">6.1<span class="u">km</span></span><span class="min">約 14 分</span></div>
+      <div class="mcell val" role="cell"><span class="km">8.9<span class="u">km</span></span><span class="min">約 20 分</span></div>
+    </div>
+    <div class="mrow" role="row">
+      <div class="mcell lbl" role="cell"><b>大園高中</b><span>市立 · 大園</span></div>
+      <div class="mcell val" role="cell"><span class="km">15.3<span class="u">km</span></span><span class="min">約 35 分</span></div>
+      <div class="mcell val" role="cell"><span class="km">1.3<span class="u">km</span></span><span class="min">約 3 分</span></div>
+    </div>
+    <div class="mrow" role="row">
+      <div class="mcell lbl" role="cell"><b>平鎮高中</b><span>市立 · 平鎮</span></div>
+      <div class="mcell val" role="cell"><span class="km">8.5<span class="u">km</span></span><span class="min">約 20 分</span></div>
+      <div class="mcell val" role="cell"><span class="km">10.9<span class="u">km</span></span><span class="min">約 25 分</span></div>
+    </div>
+  </div>
+
+  <!-- per-school -->
+  <div class="sec-head"><span class="sec-num">02</span><h2>逐校通勤</h2></div>
+
+  <!-- 內壢 -->
+  <article class="card">
+    <div class="chead">
+      <span class="dot"></span><h3>內壢高中</h3><span class="tag">市立 · 桃連區</span>
+      <p class="addr">中壢區成章四街 120 號 · 內壢火車站步行約 6 分鐘</p>
+    </div>
+    <div class="routes">
+      <div class="route a">
+        <div class="rtop"><span class="dot"></span><span class="rhome">公園大道<span class="sub">八德</span></span>
+          <span class="spacer"></span><span class="rdrive">7.3<span class="u">km</span><span class="est">估</span></span></div>
+        <div class="rbus"><span class="bk">公車</span><span><b>168 / 168A</b>（八德—內壢復興宮）直接連八德與內壢高中一帶；或轉乘區間車到內壢站再步行。</span></div>
+        <div class="acts">
+          <a class="btn go" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&origin=24.9353515,121.281228&destination=24.9780162,121.2557409&travelmode=driving"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 11l1.5-4.5A2 2 0 018.4 5h7.2a2 2 0 011.9 1.5L19 11M5 11h14v5H5v-5z"/><circle cx="7.5" cy="16" r="1.3"/><circle cx="16.5" cy="16" r="1.3"/></svg>開車導航</a>
+          <a class="btn" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&origin=24.9353515,121.281228&destination=24.9780162,121.2557409&travelmode=transit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="4" width="12" height="13" rx="2"/><path d="M6 12h12M9 20l-1 1M16 20l1 1"/><circle cx="9" cy="15" r=".6" fill="currentColor"/><circle cx="15" cy="15" r=".6" fill="currentColor"/></svg>大眾運輸</a>
+        </div>
+      </div>
+      <div class="route b">
+        <div class="rtop"><span class="dot"></span><span class="rhome">站前新銳<span class="sub">中壢</span></span>
+          <span class="spacer"></span><span class="rdrive">7.1<span class="u">km</span><span class="est">估</span></span></div>
+        <div class="rbus"><span class="bk">公車</span><span><b>1 路</b>（班次密集）、<b>15 路</b>可直達校門口、<b>135</b>（中壢—內壢高中）；中壢市區轉乘方便。</span></div>
+        <div class="acts">
+          <a class="btn go" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&origin=25.0123729,121.219738&destination=24.9780162,121.2557409&travelmode=driving"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 11l1.5-4.5A2 2 0 018.4 5h7.2a2 2 0 011.9 1.5L19 11M5 11h14v5H5v-5z"/><circle cx="7.5" cy="16" r="1.3"/><circle cx="16.5" cy="16" r="1.3"/></svg>開車導航</a>
+          <a class="btn" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&origin=25.0123729,121.219738&destination=24.9780162,121.2557409&travelmode=transit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="4" width="12" height="13" rx="2"/><path d="M6 12h12M9 20l-1 1M16 20l1 1"/><circle cx="9" cy="15" r=".6" fill="currentColor"/><circle cx="15" cy="15" r=".6" fill="currentColor"/></svg>大眾運輸</a>
+        </div>
+      </div>
+    </div>
+    <div class="cnote">
+      <div class="row"><span class="k">升學</span><span>升學率近 100%、國立大學約四成；美術班＋數位／雙語實驗班，國際交流路線。</span></div>
+      <div class="row"><span class="k cram">補習</span><div class="cram-list">
+        <div class="cram-item"><span class="cram-tag big">大班</span><span><b>桃園儒林</b>站前總部（民權路6號5/8樓，03-3381883）——升高中／升大學總複習班，內壢學生常見補習班；另有「興儒平鎮分部」（德育路121號，中壢國中側門對面，03-4225535）可選。</span></div>
+        <div class="cram-item"><span class="cram-tag small">小班</span><span><b>文城教育學院內壢旗艦校</b>（內壢火車站旁，中壢區信義路59號，03-4615566）——專責內壢／中壢高中專班，分組授課，悅思英文・西格瑪數學師資；50年品牌、深耕桃園逾25年。</span></div>
+        <div class="cram-item"><span class="cram-tag solo">一對一</span><span><b>明光義塾內壢教室</b>（長春路，03-4628805）——日本品牌個別指導，一位老師同時帶3位學生、各自進度，不用怕在大班裡聽不懂或不敢問；<b>高明一對一內壢校</b>——1991年創立、全台首創一對一4人班教學法，主科全包，課表客製化，亦可洽桃園校／中壢校互相比較。</span></div>
+      </div></div>
+    </div>
+  </article>
+
+  <!-- 陽明 -->
+  <article class="card">
+    <div class="chead">
+      <span class="dot"></span><h3>陽明高中</h3><span class="tag">市立 · 桃連區</span>
+      <p class="addr">桃園區德壽街 8 號 · 藝文特區</p>
+    </div>
+    <div class="routes">
+      <div class="route a">
+        <div class="rtop"><span class="dot"></span><span class="rhome">公園大道<span class="sub">八德</span></span>
+          <span class="spacer"></span><span class="rdrive">7.4<span class="u">km</span><span class="est">估</span></span></div>
+        <div class="rbus"><span class="bk">公車</span><span>可搭<b>GR2</b>（桃園捷運綠線先導公車，桃園後站—八德區公所）在「陽明公園站」下車最近；八德往桃園市區的桃園客運多線亦可達藝文特區一帶，確切轉乘建議用下方導航或桃園公車 App 查。</span></div>
+        <div class="acts">
+          <a class="btn go" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&origin=24.9353515,121.281228&destination=24.980489,121.3032356&travelmode=driving"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 11l1.5-4.5A2 2 0 018.4 5h7.2a2 2 0 011.9 1.5L19 11M5 11h14v5H5v-5z"/><circle cx="7.5" cy="16" r="1.3"/><circle cx="16.5" cy="16" r="1.3"/></svg>開車導航</a>
+          <a class="btn" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&origin=24.9353515,121.281228&destination=24.980489,121.3032356&travelmode=transit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="4" width="12" height="13" rx="2"/><path d="M6 12h12M9 20l-1 1M16 20l1 1"/><circle cx="9" cy="15" r=".6" fill="currentColor"/><circle cx="15" cy="15" r=".6" fill="currentColor"/></svg>大眾運輸</a>
+        </div>
+      </div>
+      <div class="route b">
+        <div class="rtop"><span class="dot"></span><span class="rhome">站前新銳<span class="sub">中壢</span></span>
+          <span class="spacer"></span><span class="rdrive">12.3<span class="u">km</span><span class="est">估</span></span></div>
+        <div class="rbus"><span class="bk">公車</span><span>距離最遠的一段；多需在中壢／桃園轉乘，公車時間偏長，開車或校車較實際。</span></div>
+        <div class="acts">
+          <a class="btn go" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&origin=25.0123729,121.219738&destination=24.980489,121.3032356&travelmode=driving"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 11l1.5-4.5A2 2 0 018.4 5h7.2a2 2 0 011.9 1.5L19 11M5 11h14v5H5v-5z"/><circle cx="7.5" cy="16" r="1.3"/><circle cx="16.5" cy="16" r="1.3"/></svg>開車導航</a>
+          <a class="btn" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&origin=25.0123729,121.219738&destination=24.980489,121.3032356&travelmode=transit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="4" width="12" height="13" rx="2"/><path d="M6 12h12M9 20l-1 1M16 20l1 1"/><circle cx="9" cy="15" r=".6" fill="currentColor"/><circle cx="15" cy="15" r=".6" fill="currentColor"/></svg>大眾運輸</a>
+        </div>
+      </div>
+    </div>
+    <div class="cnote">
+      <div class="row"><span class="k">升學</span><span>國立大學近四成、113 學年台大 5 人創新高；數理／語文／美術專長班（美術為桃園最強）。</span></div>
+      <div class="row"><span class="k cram">補習</span><div class="cram-list">
+        <div class="cram-item"><span class="cram-tag big">大班</span><span><b>文城教育學院桃園旗艦校</b>（桃園火車站旁，復興路110號7樓，03-3396996）——專責桃園／陽明高中專班，悅思英文・西格瑪數學・OMEGA自然師資；<b>李紹陽文理補習班</b>（復興路110號4樓，03-3348555）——主攻武陵、桃高、建中、北一女衝刺，師資陣容大。</span></div>
+        <div class="cram-item"><span class="cram-tag small">小班</span><span><b>昊德資優教育桃園班</b>（復興路186號5/7樓，03-3390956）——小班制＋一對一輔導混合，深耕桃園三十年，另有大有路、民光東路、中正路多個分點；<b>群英文理中茂分校</b>（同德五街67號7樓，藝文特區）——數學小班互動討論。</span></div>
+        <div class="cram-item"><span class="cram-tag solo">一對一</span><span><b>菁英國際語言教育中心桃園站前校</b>（復興路180號3樓，03-3331444）——英文／日文一對一或小班，托福多益特約考場；<b>高明一對一桃園校／慈文校</b>——1人班、4人班個別指導，國英數物化史地全包；或用 <b>AmazingTalker</b> 線上家教，不受地點限制補弱科。</span></div>
+      </div></div>
+    </div>
+  </article>
+
+  <!-- 復旦 -->
+  <article class="card">
+    <div class="chead">
+      <span class="dot"></span><h3>復旦高中</h3><span class="tag">私立 · 桃連區</span>
+      <p class="addr">平鎮區復旦路二段 122 號</p>
+    </div>
+    <div class="routes">
+      <div class="route a">
+        <div class="rtop"><span class="dot"></span><span class="rhome">公園大道<span class="sub">八德</span></span>
+          <span class="spacer"></span><span class="rdrive">10.8<span class="u">km</span><span class="est">估</span></span></div>
+        <div class="rbus"><span class="bk">公車</span><span>兩起點中離復旦最遠的一段；建議優先用復旦<b>學生專車</b>（校車網遍及全桃園，含八德）。</span></div>
+        <div class="acts">
+          <a class="btn go" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&origin=24.9353515,121.281228&destination=24.948372,121.203082&travelmode=driving"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 11l1.5-4.5A2 2 0 018.4 5h7.2a2 2 0 011.9 1.5L19 11M5 11h14v5H5v-5z"/><circle cx="7.5" cy="16" r="1.3"/><circle cx="16.5" cy="16" r="1.3"/></svg>開車導航</a>
+          <a class="btn" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&origin=24.9353515,121.281228&destination=24.948372,121.203082&travelmode=transit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="4" width="12" height="13" rx="2"/><path d="M6 12h12M9 20l-1 1M16 20l1 1"/><circle cx="9" cy="15" r=".6" fill="currentColor"/><circle cx="15" cy="15" r=".6" fill="currentColor"/></svg>大眾運輸</a>
+        </div>
+      </div>
+      <div class="route b">
+        <div class="rtop"><span class="dot"></span><span class="rhome">站前新銳<span class="sub">中壢</span></span>
+          <span class="spacer"></span><span class="rdrive">9.9<span class="u">km</span><span class="est">估</span></span></div>
+        <div class="rbus"><span class="bk">公車</span><span>經中壢市區往平鎮；公共公車多需轉乘，復旦<b>學生專車</b>含中壢線，通常較省事。</span></div>
+        <div class="acts">
+          <a class="btn go" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&origin=25.0123729,121.219738&destination=24.948372,121.203082&travelmode=driving"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 11l1.5-4.5A2 2 0 018.4 5h7.2a2 2 0 011.9 1.5L19 11M5 11h14v5H5v-5z"/><circle cx="7.5" cy="16" r="1.3"/><circle cx="16.5" cy="16" r="1.3"/></svg>開車導航</a>
+          <a class="btn" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&origin=25.0123729,121.219738&destination=24.948372,121.203082&travelmode=transit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="4" width="12" height="13" rx="2"/><path d="M6 12h12M9 20l-1 1M16 20l1 1"/><circle cx="9" cy="15" r=".6" fill="currentColor"/><circle cx="15" cy="15" r=".6" fill="currentColor"/></svg>大眾運輸</a>
+        </div>
+      </div>
+    </div>
+    <div class="cnote">
+      <div class="row"><span class="k">升學</span><span>大學申請錄取率約 75%；能力分班（特色班→菁英班→普通班），高一起留校課輔到 18:30。</span></div>
+      <div class="row"><span class="k cram">補習</span><div class="cram-list">
+        <div class="cram-item"><span class="cram-tag big">校內</span><span>復旦高一起留校課輔到 18:30，能力分班（特色班→菁英班→普通班）；教育單位每年補助學費約 5.32 萬元，註冊費僅比公校多約 6 千元，多數學生靠校內資源就能省下額外補習與通車成本。</span></div>
+        <div class="cram-item"><span class="cram-tag small">小班</span><span><b>勝騰教育平鎮文化・復旦天子校</b>（凌飛英文・孟林文理，緊鄰復旦學區）、<b>逗點教室平鎮文化分校</b>（文化國小對面）、<b>功學升學資訊網</b>（平南國中補習班，03-4399450，含考復旦衝刺班與在學加強班）。</span></div>
+        <div class="cram-item"><span class="cram-tag solo">一對一</span><span>復旦課業壓力大、單科吃力時可找<b>PRO360達人網</b>媒合在地家教，或<b>高明一對一中壢校</b>（中山路141號2樓，03-4223666，1人班／4人班個別指導），或 <b>AmazingTalker</b> 線上一對一平台補強，免去額外通勤。</span></div>
+      </div></div>
+    </div>
+  </article>
+
+  <!-- 永豐 -->
+  <article class="card">
+    <div class="chead">
+      <span class="dot"></span><h3>永豐高中</h3><span class="tag">市立 · 桃連區</span>
+      <p class="addr">八德區永豐路 609 號 · 八德／桃園／中壢交界</p>
+    </div>
+    <div class="routes">
+      <div class="route a">
+        <div class="rtop"><span class="dot"></span><span class="rhome">公園大道<span class="sub">八德</span></span>
+          <span class="spacer"></span><span class="rdrive">6.1<span class="u">km</span><span class="est">估</span></span></div>
+        <div class="rbus"><span class="bk">公車</span><span>同屬八德、距離最近的一段；可查<b>201</b>（蘆竹—八德）沿途站點，或洽詢永豐高中官方<b>學生專車</b>（大有線等多線，依學期調整）；社區學生多就近通學或騎車。</span></div>
+        <div class="acts">
+          <a class="btn go" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&origin=24.9353515,121.281228&destination=24.9749506,121.2701309&travelmode=driving"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 11l1.5-4.5A2 2 0 018.4 5h7.2a2 2 0 011.9 1.5L19 11M5 11h14v5H5v-5z"/><circle cx="7.5" cy="16" r="1.3"/><circle cx="16.5" cy="16" r="1.3"/></svg>開車導航</a>
+          <a class="btn" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&origin=24.9353515,121.281228&destination=24.9749506,121.2701309&travelmode=transit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="4" width="12" height="13" rx="2"/><path d="M6 12h12M9 20l-1 1M16 20l1 1"/><circle cx="9" cy="15" r=".6" fill="currentColor"/><circle cx="15" cy="15" r=".6" fill="currentColor"/></svg>大眾運輸</a>
+        </div>
+      </div>
+      <div class="route b">
+        <div class="rtop"><span class="dot"></span><span class="rhome">站前新銳<span class="sub">中壢</span></span>
+          <span class="spacer"></span><span class="rdrive">8.9<span class="u">km</span><span class="est">估</span></span></div>
+        <div class="rbus"><span class="bk">公車</span><span>經中壢往八德方向，市區公車需轉乘；亦可查<b>GR2</b>（桃園後站—八德）銜接後段路程，以下方導航查即時公車轉乘。</span></div>
+        <div class="acts">
+          <a class="btn go" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&origin=25.0123729,121.219738&destination=24.9749506,121.2701309&travelmode=driving"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 11l1.5-4.5A2 2 0 018.4 5h7.2a2 2 0 011.9 1.5L19 11M5 11h14v5H5v-5z"/><circle cx="7.5" cy="16" r="1.3"/><circle cx="16.5" cy="16" r="1.3"/></svg>開車導航</a>
+          <a class="btn" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&origin=25.0123729,121.219738&destination=24.9749506,121.2701309&travelmode=transit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="4" width="12" height="13" rx="2"/><path d="M6 12h12M9 20l-1 1M16 20l1 1"/><circle cx="9" cy="15" r=".6" fill="currentColor"/><circle cx="15" cy="15" r=".6" fill="currentColor"/></svg>大眾運輸</a>
+        </div>
+      </div>
+    </div>
+    <div class="cnote">
+      <div class="row"><span class="k">升學</span><span>八德大型社區完全中學（2400+ 人），1A 級；讀書風氣中等，繁星有上台大案例，端看個人。</span></div>
+      <div class="row"><span class="k cram">補習</span><div class="cram-list">
+        <div class="cram-item"><span class="cram-tag big">大班</span><span><b>桃園儒林永豐經典分部</b>（內壢／八德交界，與經典補習班合辦）、<b>桃園儒林八德大成分校</b>（和平路29號2樓，03-3667272，服務陽明／永豐／大溪學區）。</span></div>
+        <div class="cram-item"><span class="cram-tag small">小班</span><span>八德地區小班選擇較分散，建議實地走訪和平路、廣興地區現場詢班；數理小班可參考群英文理體系分校。</span></div>
+        <div class="cram-item"><span class="cram-tag solo">一對一</span><span>就近社區內或 <b>AmazingTalker</b> 線上家教，單科補強免去通勤往返時間。</span></div>
+      </div></div>
+    </div>
+  </article>
+
+  <!-- 大園 -->
+  <article class="card">
+    <div class="chead">
+      <span class="dot"></span><h3>大園高中</h3><span class="tag">市立 · 國際高中</span>
+      <p class="addr">大園區大成路二段 8 號 · 近高鐵青埔</p>
+    </div>
+    <div class="routes">
+      <div class="route a">
+        <div class="rtop"><span class="dot"></span><span class="rhome">公園大道<span class="sub">八德</span></span>
+          <span class="spacer"></span><span class="rdrive">15.3<span class="u">km</span><span class="est">估</span></span></div>
+        <div class="rbus"><span class="bk">公車</span><span>六校中離八德最遠的一段；公車需轉乘、時間長，開車較實際。</span></div>
+        <div class="acts">
+          <a class="btn go" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&origin=24.9353515,121.281228&destination=25.0211,121.2210422&travelmode=driving"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 11l1.5-4.5A2 2 0 018.4 5h7.2a2 2 0 011.9 1.5L19 11M5 11h14v5H5v-5z"/><circle cx="7.5" cy="16" r="1.3"/><circle cx="16.5" cy="16" r="1.3"/></svg>開車導航</a>
+          <a class="btn" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&origin=24.9353515,121.281228&destination=25.0211,121.2210422&travelmode=transit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="4" width="12" height="13" rx="2"/><path d="M6 12h12M9 20l-1 1M16 20l1 1"/><circle cx="9" cy="15" r=".6" fill="currentColor"/><circle cx="15" cy="15" r=".6" fill="currentColor"/></svg>大眾運輸</a>
+        </div>
+      </div>
+      <div class="route b">
+        <div class="rtop"><span class="dot"></span><span class="rhome">站前新銳<span class="sub">中壢</span></span>
+          <span class="spacer"></span><span class="rdrive">1.3<span class="u">km</span><span class="est">估</span></span></div>
+        <div class="rbus"><span class="bk">公車</span><span>幾乎就在站前新銳隔壁，步行或單車即可到——六校中離站前新銳最近的一間。</span></div>
+        <div class="acts">
+          <a class="btn go" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&origin=25.0123729,121.219738&destination=25.0211,121.2210422&travelmode=driving"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 11l1.5-4.5A2 2 0 018.4 5h7.2a2 2 0 011.9 1.5L19 11M5 11h14v5H5v-5z"/><circle cx="7.5" cy="16" r="1.3"/><circle cx="16.5" cy="16" r="1.3"/></svg>開車導航</a>
+          <a class="btn" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&origin=25.0123729,121.219738&destination=25.0211,121.2210422&travelmode=transit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="4" width="12" height="13" rx="2"/><path d="M6 12h12M9 20l-1 1M16 20l1 1"/><circle cx="9" cy="15" r=".6" fill="currentColor"/><circle cx="15" cy="15" r=".6" fill="currentColor"/></svg>大眾運輸</a>
+        </div>
+      </div>
+    </div>
+    <div class="cnote">
+      <div class="row"><span class="k">升學</span><span>國際雙語、第二外語特色，有外籍生交流；對外語沒興趣較不適合（網路評價兩極）。</span></div>
+      <div class="row"><span class="k cram">補習</span><div class="cram-list">
+        <div class="cram-item"><span class="cram-tag big">校內</span><span>大園國際高中外語特色強，建議先用校內第二外語、雙語課程資源；市區大型補習班需跨區到桃園或中壢。</span></div>
+        <div class="cram-item"><span class="cram-tag small">小班</span><span><b>逗點教室青埔／大園校</b>（青埔每週一、五晚間班；大園每週五、六晚間班），是少數深耕青埔、大園地區的高中升學小班。</span></div>
+        <div class="cram-item"><span class="cram-tag solo">一對一</span><span>青埔高鐵特區生活機能新、補習資源仍在發展中，<b>AmazingTalker</b> 線上一對一是單科補強最快的補位方案。</span></div>
+      </div></div>
+    </div>
+  </article>
+
+  <!-- 平鎮 -->
+  <article class="card">
+    <div class="chead">
+      <span class="dot"></span><h3>平鎮高中</h3><span class="tag">市立 · 桃連區</span>
+      <p class="addr">平鎮區環南路三段 100 號</p>
+    </div>
+    <div class="routes">
+      <div class="route a">
+        <div class="rtop"><span class="dot"></span><span class="rhome">公園大道<span class="sub">八德</span></span>
+          <span class="spacer"></span><span class="rdrive">8.5<span class="u">km</span><span class="est">估</span></span></div>
+        <div class="rbus"><span class="bk">公車</span><span>八德往平鎮方向，市區公車距離中等、多需轉乘；建議優先查詢<b>平鎮高中學生專車</b>（火車站線／華勛線／宵裡線，桃園客運與新竹客運聯營）。</span></div>
+        <div class="acts">
+          <a class="btn go" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&origin=24.9353515,121.281228&destination=24.939725,121.21896&travelmode=driving"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 11l1.5-4.5A2 2 0 018.4 5h7.2a2 2 0 011.9 1.5L19 11M5 11h14v5H5v-5z"/><circle cx="7.5" cy="16" r="1.3"/><circle cx="16.5" cy="16" r="1.3"/></svg>開車導航</a>
+          <a class="btn" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&origin=24.9353515,121.281228&destination=24.939725,121.21896&travelmode=transit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="4" width="12" height="13" rx="2"/><path d="M6 12h12M9 20l-1 1M16 20l1 1"/><circle cx="9" cy="15" r=".6" fill="currentColor"/><circle cx="15" cy="15" r=".6" fill="currentColor"/></svg>大眾運輸</a>
+        </div>
+      </div>
+      <div class="route b">
+        <div class="rtop"><span class="dot"></span><span class="rhome">站前新銳<span class="sub">中壢</span></span>
+          <span class="spacer"></span><span class="rdrive">10.9<span class="u">km</span><span class="est">估</span></span></div>
+        <div class="rbus"><span class="bk">公車</span><span>經中壢市區往平鎮南側，市區公車多需在中壢車站二次轉乘；同樣建議改查<b>平鎮高中學生專車</b>路線時刻表。</span></div>
+        <div class="acts">
+          <a class="btn go" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&origin=25.0123729,121.219738&destination=24.939725,121.21896&travelmode=driving"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 11l1.5-4.5A2 2 0 018.4 5h7.2a2 2 0 011.9 1.5L19 11M5 11h14v5H5v-5z"/><circle cx="7.5" cy="16" r="1.3"/><circle cx="16.5" cy="16" r="1.3"/></svg>開車導航</a>
+          <a class="btn" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&origin=25.0123729,121.219738&destination=24.939725,121.21896&travelmode=transit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="4" width="12" height="13" rx="2"/><path d="M6 12h12M9 20l-1 1M16 20l1 1"/><circle cx="9" cy="15" r=".6" fill="currentColor"/><circle cx="15" cy="15" r=".6" fill="currentColor"/></svg>大眾運輸</a>
+        </div>
+      </div>
+    </div>
+    <div class="cnote">
+      <div class="row"><span class="k">升學</span><span>2A 級、與陽明同一分數帶；公立常態升學體質，校風管理屬一般公立。</span></div>
+      <div class="row"><span class="k cram">補習</span><div class="cram-list">
+        <div class="cram-item"><span class="cram-tag big">大班</span><span><b>功學升學資訊網</b>（平南國中補習班，03-4399450）——服務平鎮高中、復旦國中學區多年，含考復旦衝刺班。</span></div>
+        <div class="cram-item"><span class="cram-tag small">小班</span><span><b>勝騰教育平鎮文化・復旦天子校</b>（凌飛英文・孟林文理）、<b>逗點教室平鎮文化分校</b>（文化國小對面）。</span></div>
+        <div class="cram-item"><span class="cram-tag solo">一對一</span><span><b>高明一對一中壢校</b>（中山路141號2樓，03-4223666）——1991年創立、全台首創一對一4人班教學法，國英數物化史地皆有，重考班與會考總複習班也有開；中壢、平鎮一帶家教選擇多，也可上 <b>PRO360達人網</b> 或 <b>AmazingTalker</b> 依弱科媒合家教老師。</span></div>
+      </div></div>
+    </div>
+  </article>
+
+  <!-- landing -->
+  <div class="sec-head"><span class="sec-num">03</span><h2>115 會考落點</h2></div>
+  <p class="fine" style="margin:-4px 0 14px">依<b>桃園儒林「115、114年桃園各公立高中會考免試入學招生名額及最低錄取分數參考」</b>官方統計表逐校核對。每校兩個分數是<b>「無條件錄取」門檻</b>（左，達到就不用比積點）與<b>「最低門檻」</b>（右，需同時達到該門檻的總積點＋單科標示要求）。孩子目前 <b>會考積分 27／總積點 25</b>，單科為國文A++、社會A+、數學B++、英文B++、自然B++。</p>
+
+  <div class="thr-wrap">
+    <table class="thr">
+      <thead><tr><th>學校</th><th>115／114 名額</th><th>無條件 ／ 最低門檻</th><th>最低門檻積點</th><th>判定</th></tr></thead>
+      <tbody>
+        <tr><td>內壢高中</td><td class="num">622 / 630</td><td class="num">4A1B(31)／3A2B(29)</td><td class="num">23</td><td><span class="v reach">差2級距・夢幻</span></td></tr>
+        <tr class="hl"><td>陽明高中</td><td class="num">649 / 649</td><td class="num">3A2B(29)／2A3B(27)</td><td class="num">19</td><td><span class="v edge">卡門檻・有風險</span></td></tr>
+        <tr><td>復旦高中<span style="color:var(--muted);font-size:11px"> 私</span></td><td class="num">— 自招</td><td class="num">約 2A3B(27)上下</td><td class="num">—</td><td><span class="v ok">穩</span></td></tr>
+        <tr><td>平鎮高中</td><td class="num">455 / 455</td><td class="num">2A3B(27)／1A4B(25)</td><td class="num">21</td><td><span class="v safe">踩平無條件線・穩上</span></td></tr>
+        <tr><td>永豐高中</td><td class="num">339 / 339</td><td class="num">2A3B(27)／1A4B(25)</td><td class="num">18</td><td><span class="v safe">踩平無條件線・穩上</span></td></tr>
+        <tr><td>大園高中</td><td class="num">420 / 420</td><td class="num">1A4B(25)／5B(23)</td><td class="num">17</td><td><span class="v safe">超過無條件線・穩上</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="fine" style="margin:-8px 0 16px">關鍵讀法：孩子 27 分若<b>達到或超過</b>左欄「無條件錄取」門檻，直接上、不看積點；若卡在右欄「最低門檻」，才需要積點與單科標示<b>同時達標</b>才行。平鎮、永豐的無條件門檻正好是 27 分，孩子剛好打平直接上；陽明的無條件門檻是 29 分，孩子 27 分落在它的最低門檻格，必須額外驗證單科標示。</p>
+
+  <article class="card land">
+    <div class="chead">
+      <span class="dot"></span><h3>內壢高中</h3><span class="tag">市立</span>
+      <span class="verdict v-reach">衝 · 夢幻</span>
+      <p class="land-band">無條件 31分／最低門檻 29分　·　你 27分</p>
+    </div>
+    <div class="cnote">
+      <div class="row"><span class="k">落點</span><span>內壢最低門檻是 <b>29 分（3A2B）</b>，孩子目前 27 分（2A3B），<b>連最低門檻都還差 1 個積分級距</b>，比序資格都進不去，是六校中最難的一所。要追平，需要再把一科 B++ 拚成 A（數學或英文皆可），積分到 29 分才有資格比序，到時積點 25 已超過內壢要求的 23、不是問題。115 名額再 −8（630→622）、考生增，門檻只會更緊。可列志願 1 全力衝刺，但現階段不是會上的學校。</span></div>
+    </div>
+  </article>
+
+  <article class="card land">
+    <div class="chead">
+      <span class="dot"></span><h3>陽明高中</h3><span class="tag">市立</span>
+      <span class="verdict v-edge">卡門檻 · 有風險</span>
+      <p class="land-band">無條件 29分／最低門檻 27分(需數學A)　·　你 27分／數學B++</p>
+    </div>
+    <div class="cnote">
+      <div class="row"><span class="k">落點</span><span>陽明的「無條件錄取」門檻是 29 分，孩子 27 分上不到無條件線，落在最低門檻這一格——<b>但這格要求積點達 19（孩子25，達標）且單科標示要國文B++以上、數學A以上</b>。孩子國文 A++ 沒問題，<b>數學目前是 B++，沒有達到 A 的要求</b>，照表面數字解讀並不穩，這點要特別留意：若能把數學從 B++ 拚到 A，陽明就會從「卡門檻」變成「達標」。陽明有宿舍（離家逾 5km 可申請）、晚自習嚴管，仍值得放第一或第二志願去衝，但別當成保底。</span></div>
+    </div>
+  </article>
+
+  <article class="card land">
+    <div class="chead">
+      <span class="dot"></span><h3>復旦高中</h3><span class="tag">私立 · 自辦招生</span>
+      <span class="verdict v-ok">穩 · 私立自招</span>
+      <p class="land-band">普通科約 2A3B(27分) 上下　·　與免試平行</p>
+    </div>
+    <div class="cnote">
+      <div class="row"><span class="k">落點</span><span>私立自辦招生、與公立免試<b>平行不衝突</b>，可同時報名當保險。孩子 27 分落在復旦普通科中段，屬穩；入學多編菁英／普通班（特色班約需 5A，達不到）。校風嚴管，正中想要的盯讀環境。</span></div>
+    </div>
+  </article>
+
+  <article class="card land">
+    <div class="chead">
+      <span class="dot"></span><h3>平鎮高中</h3><span class="tag">市立</span>
+      <span class="verdict v-safe">穩上 · 打平無條件線</span>
+      <p class="land-band">無條件門檻 27分　·　你正好 27分</p>
+    </div>
+    <div class="cnote">
+      <div class="row"><span class="k">落點</span><span>平鎮的「無條件錄取」門檻正好是 <b>27 分</b>，孩子分數打平即可直接錄取，<b>完全不需要比積點或單科標示</b>，是六校中第一個真正不用看條件就上的學校。與陽明同屬 2A 升學帶、體質相當，是進可攻退可守的最佳保底，放志願 2 或 3 都很安心。</span></div>
+    </div>
+  </article>
+
+  <article class="card land">
+    <div class="chead">
+      <span class="dot"></span><h3>永豐高中</h3><span class="tag">市立</span>
+      <span class="verdict v-safe">穩上 · 打平無條件線</span>
+      <p class="land-band">無條件門檻 27分　·　你正好 27分</p>
+    </div>
+    <div class="cnote">
+      <div class="row"><span class="k">落點</span><span>跟平鎮一樣，永豐的無條件門檻也是 27 分，孩子打平即可錄取，<b>不需要比積點或單科標示</b>，穩上。八德社區大校、115 名額不變，是公園大道最近的安全選項，繁星可拼國立。</span></div>
+    </div>
+  </article>
+
+  <article class="card land">
+    <div class="chead">
+      <span class="dot"></span><h3>大園高中</h3><span class="tag">市立 · 國際</span>
+      <span class="verdict v-safe">穩上 · 保底</span>
+      <p class="land-band">無條件門檻 25分　·　你 27分，超過 2 級距</p>
+    </div>
+    <div class="cnote">
+      <div class="row"><span class="k">落點</span><span>大園無條件門檻只要 25 分，孩子 27 分明顯超過，<b>穩上保底</b>。國際雙語、第二外語特色，適合對外語有興趣者；離站前新銳僅約 1 公里，通勤無敵，115 名額不變。</span></div>
+    </div>
+  </article>
+
+  <div class="cnote" style="margin-top:4px">
+    <div class="row"><span class="k">建議</span><span>免試三志願務實填法 <b>1. 內壢（衝，目前不到門檻）→ 2. 陽明（卡門檻，數學若拚到A就穩）→ 3. 平鎮 或 永豐（打平無條件線，穩上）</b>。如果不想冒陽明的單科標示風險，可改填 1. 陽明（仍可放前面衝看看）→ 2. 平鎮 → 3. 永豐，確保至少有一個無條件能上的學校在前三。<b>復旦走私立自招、與免試平行，建議同時報名當平行保險。</b></span></div>
+    <div class="row"><span class="k">比序</span><span>表中「無條件」門檻達到就直接上，不看積點也不看單科；只有卡在「最低門檻」那一格時，才需要積點＋單科標示都達標。孩子目前唯一卡在這種風險格的是<b>陽明</b>——數學從 B++ 拚到 A，不但讓陽明變成穩拿，連內壢的最低門檻單科標示要求也會更接近。</span></div>
+    <div class="row"><span class="k">115 趨勢</span><span>全國會考報名 +7,621、桃園 +1,556；公立普通科名額：武陵 651（−4）、中壢 612（−19）、內壢 622（−8），陽明／平鎮／永豐／大園 115 名額與 114 完全相同，門檻變動相對有限。<b>114 桃連區前三志願錄取率高達 99.35%</b>——只要前三排得合理，幾乎一定有學校念。</span></div>
+  </div>
+
+
+  <!-- scoring -->
+  <div class="sec-head"><span class="sec-num">04</span><h2>綜合評分</h2></div>
+  <div class="scards">
+    <div class="scard">
+      <div class="top"><h4>陽明高中</h4><span class="tot">3.9<span class="o">/5</span></span></div>
+      <div class="dims">
+        <div class="dim"><span>自律</span><span class="track"><span class="fill" style="width:80%"></span></span><span class="dv">4</span></div>
+        <div class="dim"><span>升學</span><span class="track"><span class="fill" style="width:80%"></span></span><span class="dv">4</span></div>
+        <div class="dim"><span>通勤</span><span class="track"><span class="fill" style="width:60%"></span></span><span class="dv">3</span></div>
+        <div class="dim"><span>費用</span><span class="track"><span class="fill" style="width:100%"></span></span><span class="dv">5</span></div>
+        <div class="dim"><span>校風</span><span class="track"><span class="fill" style="width:80%"></span></span><span class="dv">4</span></div>
+      </div>
+    </div>
+    <div class="scard">
+      <div class="top"><h4>內壢高中</h4><span class="tot">3.9<span class="o">/5</span></span></div>
+      <div class="dims">
+        <div class="dim"><span>自律</span><span class="track"><span class="fill" style="width:60%"></span></span><span class="dv">3</span></div>
+        <div class="dim"><span>升學</span><span class="track"><span class="fill" style="width:80%"></span></span><span class="dv">4</span></div>
+        <div class="dim"><span>通勤</span><span class="track"><span class="fill" style="width:90%"></span></span><span class="dv">4.5</span></div>
+        <div class="dim"><span>費用</span><span class="track"><span class="fill" style="width:100%"></span></span><span class="dv">5</span></div>
+        <div class="dim"><span>校風</span><span class="track"><span class="fill" style="width:80%"></span></span><span class="dv">4</span></div>
+      </div>
+    </div>
+    <div class="scard">
+      <div class="top"><h4>平鎮高中</h4><span class="tot">3.6<span class="o">/5</span></span></div>
+      <div class="dims">
+        <div class="dim"><span>自律</span><span class="track"><span class="fill" style="width:60%"></span></span><span class="dv">3</span></div>
+        <div class="dim"><span>升學</span><span class="track"><span class="fill" style="width:80%"></span></span><span class="dv">4</span></div>
+        <div class="dim"><span>通勤</span><span class="track"><span class="fill" style="width:60%"></span></span><span class="dv">3</span></div>
+        <div class="dim"><span>費用</span><span class="track"><span class="fill" style="width:100%"></span></span><span class="dv">5</span></div>
+        <div class="dim"><span>校風</span><span class="track"><span class="fill" style="width:80%"></span></span><span class="dv">4</span></div>
+      </div>
+    </div>
+    <div class="scard">
+      <div class="top"><h4>永豐高中</h4><span class="tot">3.6<span class="o">/5</span></span></div>
+      <div class="dims">
+        <div class="dim"><span>自律</span><span class="track"><span class="fill" style="width:60%"></span></span><span class="dv">3</span></div>
+        <div class="dim"><span>升學</span><span class="track"><span class="fill" style="width:70%"></span></span><span class="dv">3.5</span></div>
+        <div class="dim"><span>通勤</span><span class="track"><span class="fill" style="width:80%"></span></span><span class="dv">4</span></div>
+        <div class="dim"><span>費用</span><span class="track"><span class="fill" style="width:100%"></span></span><span class="dv">5</span></div>
+        <div class="dim"><span>校風</span><span class="track"><span class="fill" style="width:70%"></span></span><span class="dv">3.5</span></div>
+      </div>
+    </div>
+    <div class="scard">
+      <div class="top"><h4>復旦高中</h4><span class="tot">3.5<span class="o">/5</span></span></div>
+      <div class="dims">
+        <div class="dim"><span>自律</span><span class="track"><span class="fill" style="width:100%"></span></span><span class="dv">5</span></div>
+        <div class="dim"><span>升學</span><span class="track"><span class="fill" style="width:70%"></span></span><span class="dv">3.5</span></div>
+        <div class="dim"><span>通勤</span><span class="track"><span class="fill" style="width:50%"></span></span><span class="dv">2.5</span></div>
+        <div class="dim"><span>費用</span><span class="track"><span class="fill" style="width:50%"></span></span><span class="dv">2.5</span></div>
+        <div class="dim"><span>校風</span><span class="track"><span class="fill" style="width:50%"></span></span><span class="dv">2.5</span></div>
+      </div>
+    </div>
+    <div class="scard">
+      <div class="top"><h4>大園高中</h4><span class="tot">3.4<span class="o">/5</span></span></div>
+      <div class="dims">
+        <div class="dim"><span>自律</span><span class="track"><span class="fill" style="width:60%"></span></span><span class="dv">3</span></div>
+        <div class="dim"><span>升學</span><span class="track"><span class="fill" style="width:70%"></span></span><span class="dv">3.5</span></div>
+        <div class="dim"><span>通勤</span><span class="track"><span class="fill" style="width:60%"></span></span><span class="dv">3</span></div>
+        <div class="dim"><span>費用</span><span class="track"><span class="fill" style="width:100%"></span></span><span class="dv">5</span></div>
+        <div class="dim"><span>校風</span><span class="track"><span class="fill" style="width:70%"></span></span><span class="dv">3.5</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="cnote" style="margin-top:12px">
+    <div class="row"><span class="k">權重</span><span>自律支持 30%、升學（對 2A3B 這層的實際出口）25%、通勤 20%、費用 12.5%、校風健康 12.5%。通勤為兩個家綜合。</span></div>
+    <div class="row"><span class="k">關鍵</span><span>分數是「整體適配」、不等於志願順序（志願還受錄取門檻限制）。復旦贏在「自律支持」滿格，但通勤遠、雜費高、課業壓力大把總分拉到中段；<b>陽明有宿舍</b>（離家逾 5 km 可申請、晚自習嚴管），能用公立成本換到接近復旦的盯讀效果。若把自律權重再拉高，復旦會往上移。</span></div>
+  </div>
+
+  <footer>
+    <div class="tools">
+      <a class="btn" target="_blank" rel="noopener" href="https://ebus.tycg.gov.tw/ebus/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="4" width="12" height="13" rx="2"/><path d="M6 12h12M9 20l-1 1M16 20l1 1"/></svg>桃園公車動態</a>
+      <a class="btn" target="_blank" rel="noopener" href="https://www.fdhs.tyc.edu.tw/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12a8 8 0 0116 0M4 12v4h16v-4M8 20v1M16 20v1"/></svg>復旦官網（校車資訊）</a>
+    </div>
+    <p class="fine">「估」字標示的開車距離與時間是依路網推估的概略值；確切數字請點各段的<b>開車導航</b>，會用即時路況計算。</p>
+    <p class="fine">公車路線為服務各校的主要路線，實際從你家門口的轉乘班次，以<b>大眾運輸</b>按鈕或桃園公車動態查詢為準。各校升學數字多取自學校公開招生／喜報資料，僅供方向參考。</p>
+    <p class="fine">復旦校車路線沒有固定連結，請進<b>復旦官網 → 最新消息 → 校車餐飲區</b>查當學期路線表（每學期依學生分佈調整，含大湳線、環中東路線、龍東線等多線）。</p>
+    <p class="fine">115 落點依<b>桃園儒林「115、114年桃園各公立高中會考免試入學招生名額及最低錄取分數參考」</b>官方統計表逐校核對：每校列出「無條件錄取」與「最低門檻」兩道分數，達到無條件門檻即直接錄取，卡在最低門檻則需積點與單科標示同時達標。115 名額：武陵 651、中壢 612、桃園 700、內壢 622、陽明 649、平鎮 455、永豐 339、大園 420（與 114 相比僅武陵 −4、中壢 −19、內壢 −8，其餘不變）。正式分發 7 月放榜，僅供方向參考，請以官方分發結果為準。</p>
+    <p class="fine">個人序位 <b>3453–3553</b> 是會考成績單上的真實個人排序。補習班傳單提供的「公立高中累積人數表」（陽明累積至約 3,234 人、平鎮累積至約 3,689 人）<b>不能拿來跟個人序位直接對比</b>——該表右下角已標註「非學校排序，請適性選填」，意思是表中的累積值只是依固定編排順序逐校加總招生名額，並非按錄取難度或序位排列，跟孩子的個人序位是兩套不同性質的數字。本頁落點判定仍以官方比序規則（會考積分27分／積點25逐校核對門檻）為準，這套有扎實依據；個人序位則用來估算約前17–18%的整體位置，兩者不互相佐證、也不互相矛盾。</p>
+    <p class="fine">公園大道（廣興五街117號）以八德區該社區定位；若你指的是其他行政區的同名街道，距離需重新計算。</p>
+  </footer>
+
+</div>
+</body>
+</html>
